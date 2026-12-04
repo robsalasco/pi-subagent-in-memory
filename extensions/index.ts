@@ -318,7 +318,9 @@ function renderSubagentCards(theme: any, width: number): string[] {
         badge: `#${sa.num}`,
         content,
         footer,
-        ...(INSPECT_LABEL ? { footerRight: `${INSPECT_LABEL}+${sa.num}` } : {}),
+        // The shortcut counts by position in the visible window, not by the
+        // card's own number, so the hint must too once paging has started.
+        ...(INSPECT_LABEL ? { footerRight: `${INSPECT_LABEL}+${i + idx + 1}` } : {}),
         colWidth,
         theme,
         cardTheme,
@@ -677,7 +679,9 @@ class SubagentDetailOverlay implements Focusable {
     }
 
     // Bottom border with right-aligned hint
-    const hint = INSPECT_LABEL ? ` Esc / ${INSPECT_LABEL}+${sa.num} ` : " Esc ";
+    // cardNum is the window position (0 when the picker opened a paged-out
+    // card, which no numbered key reaches).
+    const hint = INSPECT_LABEL && this.cardNum > 0 ? ` Esc / ${INSPECT_LABEL}+${this.cardNum} ` : " Esc ";
     const hintLen = hint.length;
     const dashBefore = Math.max(0, innerW - hintLen);
     lines.push(
